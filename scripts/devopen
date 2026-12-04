@@ -25,6 +25,7 @@ Options:
     -n NAME        Custom session name (default: derived from directory)
     -s             Skip opening Neovim automatically
     -C             Skip starting Claude Code automatically
+    -G             Skip starting GitHub Copilot automatically
     -h             Show this help message
 
 Examples:
@@ -37,11 +38,12 @@ Windows created:
     1. editor     - Neovim (unless -s is used)
     2. terminal   - General terminal operations
     3. claude     - Claude Code (unless -C is used)
-    4. server     - For running dev server/tests
+    4. copilot    - GitHub Copilot (unless -G is used)
+    5. server     - For running dev server/tests
 
 Keybindings:
     Alt-h/l       - Switch between windows (no prefix!)
-    Ctrl-a 1-4    - Jump directly to window 1-4
+    Ctrl-a 1-5    - Jump directly to window 1-5
     Ctrl-a d      - Detach from session
     See WORKFLOW_GUIDE.md for complete keybindings
 EOF
@@ -52,6 +54,7 @@ PROJECT_DIR=""
 SESSION_NAME=""
 SKIP_NVIM=false
 SKIP_CLAUDE=false
+SKIP_COPILOT=false
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -69,6 +72,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         -C|--skip-claude)
             SKIP_CLAUDE=true
+            shift
+            ;;
+        -G|--skip-copilot)
+            SKIP_COPILOT=true
             shift
             ;;
         -*)
@@ -131,7 +138,7 @@ if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
     exit 0
 fi
 
-# Create new session with 4-window layout
+# Create new session with 5-window layout
 echo -e "${GREEN}Creating new session: $SESSION_NAME${NC}"
 echo -e "${YELLOW}Project: $PROJECT_DIR${NC}"
 
@@ -163,8 +170,19 @@ if [[ "$SKIP_CLAUDE" == false ]]; then
     fi
 fi
 
-# Window 4: Server
-tmux new-window -t "$SESSION_NAME:4" -n "server" -c "$PROJECT_DIR"
+# Window 4: GitHub Copilot
+tmux new-window -t "$SESSION_NAME:4" -n "copilot" -c "$PROJECT_DIR"
+if [[ "$SKIP_COPILOT" == false ]]; then
+    if command -v copilot &> /dev/null; then
+        sleep 0.1
+        tmux send-keys -t "$SESSION_NAME:4" "copilot" Enter
+    else
+        echo -e "${YELLOW}Warning: copilot not found, opening shell instead${NC}"
+    fi
+fi
+
+# Window 5: Server
+tmux new-window -t "$SESSION_NAME:5" -n "server" -c "$PROJECT_DIR"
 
 # Select the editor window (window 1)
 tmux select-window -t "$SESSION_NAME:1"
@@ -176,12 +194,14 @@ echo "Windows:"
 echo "  1. editor     - Neovim"
 echo "  2. terminal   - General Operations"
 echo "  3. claude     - Claude Code"
-echo "  4. server     - Dev Server/Tests"
+echo "  4. copilot    - GitHub Copilot"
+echo "  5. server     - Dev Server/Tests"
 echo ""
 echo "Quick tips:"
 echo "  • Alt-h/l to switch windows"
-echo "  • Ctrl-a 1-4 to jump to window"
+echo "  • Ctrl-a 1-5 to jump to window"
 echo "  • Ctrl-a 3 for Claude"
+echo "  • Ctrl-a 4 for Copilot"
 echo "  • Ctrl-a d to detach"
 echo ""
 
