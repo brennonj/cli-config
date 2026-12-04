@@ -4,6 +4,35 @@
 -- See the kickstart.nvim README for more information
 return {
   {
+    'folke/snacks.nvim',
+    opts = { lazygit = {}, terminal = {} },
+    keys = {
+      {
+        '<leader>gg',
+        function()
+          Snacks.lazygit()
+        end,
+        desc = '[G]it: lazy[g]it',
+      },
+      {
+        '<C-/>',
+        function()
+          Snacks.terminal.toggle()
+        end,
+        mode = { 'n', 't' },
+        desc = 'Toggle terminal',
+      },
+    },
+  },
+  {
+    'zbirenbaum/copilot.lua',
+    cmd = 'Copilot',
+    event = 'InsertEnter',
+    opts = {
+      suggestion = { auto_trigger = true, keymap = { accept = '<Tab>' } },
+    },
+  },
+  {
     'coder/claudecode.nvim',
     dependencies = { 'folke/snacks.nvim' },
     config = true,

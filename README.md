@@ -26,6 +26,7 @@ The install script will:
 - Verify you're on macOS (the only supported platform)
 - Check for tmux, devopen's one hard requirement (prints a `brew install tmux` hint if it's missing, since it isn't installed automatically)
 - Install Neovim via direct download from GitHub releases, if not already installed
+- Install lazygit into `~/.bin` via direct download from GitHub releases, if not already installed
 - Install/update the Claude Code CLI via the official installer
 - Install R (arm64, via the official CRAN `.pkg`), build GLPK from source into `~/.local/glpk`, and install the R packages needed by FantasyFootballAnalyticsR — via `scripts/install-r.sh` (skip with `--skip-r`; installing R itself requires your admin password in a GUI prompt)
 - Create symlinks from this repo to the appropriate locations (devopen, zsh, tmux, neovim, Claude Code settings)

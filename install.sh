@@ -50,6 +50,24 @@ install_dependencies() {
         echo -e "${GREEN}Neovim is already installed${NC}"
     fi
 
+    # Install lazygit via direct download from GitHub releases (used by Neovim's <leader>gg)
+    if ! command -v lazygit &>/dev/null; then
+        echo -e "${YELLOW}Installing lazygit...${NC}"
+        local lazygit_url lazygit_version lazygit_tmp
+        # The "latest" release page redirects to .../tag/vX.Y.Z
+        lazygit_url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/jesseduffield/lazygit/releases/latest)
+        lazygit_version="${lazygit_url##*/v}"
+        lazygit_tmp=$(mktemp -d)
+        curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v${lazygit_version}/lazygit_${lazygit_version}_darwin_${arch}.tar.gz" -o "$lazygit_tmp/lazygit.tar.gz"
+        tar -xzf "$lazygit_tmp/lazygit.tar.gz" -C "$lazygit_tmp" lazygit
+        mkdir -p ~/.bin
+        cp "$lazygit_tmp/lazygit" ~/.bin/
+        rm -rf "$lazygit_tmp"
+        echo -e "${GREEN}lazygit installed${NC}"
+    else
+        echo -e "${GREEN}lazygit is already installed${NC}"
+    fi
+
     # Install Claude Code CLI via official installer
     if ! command -v claude &>/dev/null; then
         echo -e "${YELLOW}Installing Claude Code CLI...${NC}"
